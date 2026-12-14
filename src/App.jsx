@@ -820,35 +820,74 @@ function FinalCTA() {
 /* HOME PAGE */
 
 function HomePage() {
+  const priorityDefinitions = [
+    {
+      label: "Washing Machine Repair",
+      matches: ["washing machine repair", "washing machine"],
+    },
+    {
+      label: "Deep House Cleaning",
+      matches: ["deep house cleaning", "deep cleaning"],
+    },
+    {
+      label: "AC Repair & Maintenance",
+      matches: ["ac repair & maintenance", "ac repair", "air conditioner repair"],
+    },
+  ];
+
+  const priorityServices = priorityDefinitions
+    .map(({ matches }) =>
+      services.find((service) =>
+        matches.some((match) =>
+          service.name.toLowerCase().trim().includes(match)
+        )
+      )
+    )
+    .filter(Boolean);
+
+  const priorityIds = new Set(priorityServices.map((service) => service.id));
+  const additionalServices = services.filter(
+    (service) => !priorityIds.has(service.id)
+  );
+
   return (
     <>
       <Hero />
 
-      <section className="section services-section">
+      <div className="trust-strip">
+        <div className="container trust-strip-inner">
+          <span>THOUGHTFUL HOME CARE</span>
+          <span>ISLAMABAD</span>
+          <span>RAWALPINDI</span>
+          <span>BOOK DIRECTLY ON WHATSAPP</span>
+        </div>
+      </div>
+
+      <section className="section services-section priority-services-section">
         <div className="container">
           <div className="services-heading-row">
             <SectionHeading
-              eyebrow="WHAT WE CAN HELP WITH"
+              eyebrow="OUR PRIORITY SERVICES"
               title={
                 <>
-                  Good care for every
+                  The right care for
                   <br />
-                  corner of your home.
+                  your everyday home.
                 </>
               }
-              description="The little things around the house deserve attention too. Find the help you need, all in one place."
+              description="Start with the services homeowners need most. Get help with appliance repairs and a deeper, more comfortable clean."
             />
 
             <Link
               to="/services"
               className="text-link desktop-service-link"
             >
-              Find your service <ArrowUpRight size={17} />
+              Explore all services <ArrowUpRight size={17} />
             </Link>
           </div>
 
-          <div className="services-grid">
-            {services.slice(0, 3).map((service, index) => (
+          <div className="services-grid priority-services-grid">
+            {priorityServices.map((service, index) => (
               <ServiceCard
                 key={service.id}
                 service={service}
@@ -856,6 +895,38 @@ function HomePage() {
               />
             ))}
           </div>
+
+          {priorityServices.length === 0 && (
+            <p className="service-data-warning">
+              Priority services could not be matched. Please check the service
+              names in src/config/business.js.
+            </p>
+          )}
+
+          {additionalServices.length > 0 && (
+            <div className="additional-services">
+              <div className="additional-services-heading">
+                <div>
+                  <span className="eyebrow">MORE WAYS WE CAN HELP</span>
+                  <h3>More care for every corner.</h3>
+                  <p>Explore our other cleaning and home appliance services.</p>
+                </div>
+                <Link to="/services" className="text-link">
+                  View all services <ArrowUpRight size={16} />
+                </Link>
+              </div>
+
+              <div className="services-grid additional-services-grid">
+                {additionalServices.map((service, index) => (
+                  <ServiceCard
+                    key={service.id}
+                    service={service}
+                    index={index + priorityServices.length}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="services-mobile-link">
             <Link to="/services" className="button button-outline">
